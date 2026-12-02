@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LibraryProvider, useLibrary } from '@/lib/library';
@@ -16,27 +17,83 @@ const LINKS = [
 function Menu() {
   const pathname = usePathname();
   const { doc } = useLibrary();
+  const [open, setOpen] = useState(false);
   const place = doc.lastLocation;
   const readHref = place?.sectionId ? `/ler/${place.sectionId}${place.paragraphId ? `?p=${place.paragraphId}` : ''}` : '/indice';
+  const close = () => setOpen(false);
+
+  useEffect(() => { setOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <nav>
-      {LINKS.slice(0, 2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} />)}
-      <Link href={readHref} className={pathname.startsWith('/ler') ? 'nav-read active' : 'nav-read'} aria-label="Continuar a leitura">
-        <ReadIcon />
-        <span>Ler</span>
-      </Link>
-      {LINKS.slice(2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} />)}
-    </nav>
+    <>
+      <nav className="bar-nav">
+        <MenuLinks pathname={pathname} readHref={readHref} />
+      </nav>
+      <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="side-menu" onClick={() => setOpen(true)}>
+        <HamburgerIcon />
+        <span className="menu-toggle-label">Menu</span>
+      </button>
+      <div className={open ? 'drawer-root open' : 'drawer-root'} inert={!open} aria-hidden={!open}>
+        <button type="button" className="drawer-backdrop" aria-label="Fechar menu" onClick={close} />
+        <nav id="side-menu" className="drawer" aria-label="Menu">
+          <div className="drawer-head">
+            <strong>Menu</strong>
+            <button type="button" className="drawer-close" aria-label="Fechar" onClick={close}><CloseIcon /></button>
+          </div>
+          <MenuLinks pathname={pathname} readHref={readHref} onNavigate={close} />
+        </nav>
+      </div>
+    </>
   );
 }
 
-function NavLink({ link, pathname }: { link: typeof LINKS[number]; pathname: string }) {
+function MenuLinks({ pathname, readHref, onNavigate }: { pathname: string; readHref: string; onNavigate?: () => void }) {
+  return (
+    <>
+      {LINKS.slice(0, 2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />)}
+      <Link href={readHref} className={pathname.startsWith('/ler') ? 'nav-read active' : 'nav-read'} aria-label="Continuar a leitura" onClick={onNavigate}>
+        <ReadIcon />
+        <span>Ler</span>
+      </Link>
+      {LINKS.slice(2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />)}
+    </>
+  );
+}
+
+function NavLink({ link, pathname, onNavigate }: { link: typeof LINKS[number]; pathname: string; onNavigate?: () => void }) {
   const active = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
   return (
-    <Link href={link.href} className={active ? 'active' : undefined}>
+    <Link href={link.href} className={active ? 'active' : undefined} onClick={onNavigate}>
       <span className="nav-icon" aria-hidden="true">{link.icon}</span>
       <span>{link.label}</span>
     </Link>
+  );
+}
+
+function HamburgerIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
   );
 }
 

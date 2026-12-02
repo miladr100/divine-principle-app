@@ -43,7 +43,22 @@ button, input, select { font: inherit; color: inherit; }
 .top { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 10px 22px; background: var(--chrome); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.02em; font-family: "Segoe UI", sans-serif; }
 .brand-icon { width: 36px; height: 36px; border-radius: 10px; display: block; }
-nav { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+nav, .bar-nav { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.menu-toggle, .drawer-root { display: none; }
+.menu-toggle { align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent; color: var(--text); cursor: pointer; }
+.menu-toggle-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.menu-toggle:hover, .drawer-close:hover { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.drawer-root { position: fixed; inset: 0; z-index: 30; visibility: hidden; }
+.drawer-root.open { visibility: visible; }
+.drawer-backdrop { position: absolute; inset: 0; border: 0; background: rgba(0, 0, 0, 0.55); opacity: 0; cursor: pointer; transition: opacity 200ms ease; }
+.drawer-root.open .drawer-backdrop { opacity: 1; }
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(320px, 86vw); display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 16px; background: var(--chrome); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform 240ms ease; }
+.drawer-root.open .drawer { transform: translateX(0); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-family: "Segoe UI", sans-serif; }
+.drawer-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--text); cursor: pointer; }
+.drawer a { flex-direction: row; justify-content: flex-start; gap: 12px; width: 100%; min-width: 0; padding: 14px 12px; font-size: 16px; }
+.drawer a.nav-read { min-width: 0; }
+.drawer a.nav-read .nav-svg { width: 24px; height: 24px; }
 nav a.nav-read { min-width: 78px; padding: 8px 12px; border-radius: 18px; }
 nav a.nav-read .nav-svg { width: 32px; height: 32px; }
 nav a.nav-read.active:hover { background: color-mix(in srgb, var(--accent) 24%, var(--read)); }
@@ -53,6 +68,10 @@ nav a .nav-svg { display: block; }
 nav a:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
 nav a.active { color: var(--text); background: var(--read); }
 nav a.active:hover { background: color-mix(in srgb, var(--accent) 24%, var(--read)); }
+nav.drawer { justify-content: flex-start; align-items: stretch; flex-wrap: nowrap; }
+nav.drawer a { flex-direction: row; justify-content: flex-start; gap: 12px; width: 100%; min-width: 0; padding: 14px 12px; font-size: 16px; }
+nav.drawer a.nav-read { min-width: 0; padding: 14px 12px; }
+nav.drawer a.nav-read .nav-svg { width: 24px; height: 24px; }
 main { max-width: 920px; margin: 0 auto; padding: 28px 20px 80px; }
 h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 16px; }
 h2 { font-size: 1.25rem; margin: 22px 0 12px; }
@@ -146,24 +165,32 @@ textarea { min-height: 120px; }
 .meter .sample { flex: 1; margin: 0; text-align: center; line-height: 1.35; }
 .meter .sample.speed { font-family: "Segoe UI", sans-serif; font-size: 1.35rem; font-weight: 700; }
 .meter + .segment { margin-top: 14px; }
-.install { display: flex; flex-direction: column; gap: 16px; }
-.install-hero h1 { margin-bottom: 8px; }
-.install-hero p { margin: 0; line-height: 1.55; }
-.install-now { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; border: 0; border-radius: 999px; padding: 12px 18px; background: var(--accent); color: var(--chrome); cursor: pointer; font-family: "Segoe UI", sans-serif; font-size: 1rem; font-weight: 800; }
+.install { margin: -28px -20px 0; }
+.install-hero { text-align: center; padding: 48px 24px 28px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 34%, var(--chrome)), var(--bg)); }
+.install-hero h1 { margin: 0 0 14px; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+.install-hero p { max-width: 640px; margin: 0 auto; line-height: 1.55; font-size: 1.12rem; }
+.install-launch { display: flex; justify-content: center; width: min(440px, calc(100% - 32px)); margin: 20px auto 12px; }
+.install-now { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; border: 0; border-radius: 999px; padding: 14px 18px; background: var(--surface); color: var(--text); cursor: pointer; font-family: "Segoe UI", sans-serif; font-size: 1rem; font-weight: 800; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18); }
 .install-now svg { display: block; }
 .install-now:hover { filter: brightness(1.08); }
-.install-points { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.install-points span { border-radius: 999px; padding: 8px 12px; background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--text); font-family: "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; }
-.install-switch { margin-top: 0; background: color-mix(in srgb, var(--surface) 88%, black); border: 1px solid var(--border); }
-.install-switch button { min-height: 48px; flex-direction: row; }
-.install-switch button.on { background: var(--read); }
-.install-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
-.install-step { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; align-items: center; }
-.install .panel h2 { margin: 0 0 8px; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-size: 1.25rem; letter-spacing: 0; text-transform: none; color: var(--text); line-height: 1.3; }
-.install-step p, .install-share p, .faq p { margin: 0; line-height: 1.5; }
-.install-count { margin: 0 0 8px; color: var(--link); font-family: "Segoe UI", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.install-share .action { margin-top: 14px; }
-.faq { border-top: 1px solid var(--line); padding: 12px 0; }
+.install-points { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.install-points span { border-radius: 999px; padding: 8px 14px; background: color-mix(in srgb, var(--surface) 78%, transparent); color: var(--text); font-family: "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; }
+.install-tabs { display: grid; grid-template-columns: 1fr 1fr; width: min(440px, calc(100% - 32px)); margin: 0 auto; padding: 6px; position: relative; z-index: 2; border-radius: 999px; background: color-mix(in srgb, var(--surface) 94%, var(--bg)); border: 1px solid var(--border); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12); }
+.install-tabs button { min-height: 46px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font-family: "Segoe UI", sans-serif; font-weight: 800; }
+.install-tabs button.on { background: var(--read); color: var(--text); }
+.install-sheet { margin: 22px 16px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 32px; padding: 28px 22px 8px; }
+.install-steps { list-style: none; margin: 0; padding: 0; }
+.install-step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 28px 8px 32px; border-bottom: 1px solid var(--line); }
+.install-step h2, .install-share h2, .install-faq h2 { margin: 0; font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif; font-size: 1.45rem; letter-spacing: 0; text-transform: none; color: var(--text); line-height: 1.25; }
+.install-step p, .install-share p, .faq p { margin: 0; line-height: 1.5; max-width: 560px; }
+.install-count { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, var(--bg)); color: var(--link); font-family: "Segoe UI", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.install-count b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--link); color: var(--chrome); letter-spacing: 0; }
+.install-share, .install-faq { text-align: center; padding: 32px 8px; }
+.install-share { display: flex; flex-direction: column; align-items: center; }
+.install-share p { margin-right: auto; margin-left: auto; text-align: center; }
+.install-share .install-now { width: auto; margin-top: 18px; background: var(--accent); color: var(--chrome); }
+.install-faq h2 { margin-bottom: 16px; }
+.faq { text-align: left; border-top: 1px solid var(--line); padding: 14px 4px; }
 .faq summary { cursor: pointer; font-family: "Segoe UI", sans-serif; font-weight: 700; }
 .faq p { margin-top: 8px; color: var(--muted); }
 .phone { width: 230px; min-height: 250px; margin: 0 auto; padding: 12px; border-radius: 28px; border: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 78%, black); display: flex; flex-direction: column; gap: 10px; font-family: "Segoe UI", sans-serif; }
@@ -187,9 +214,9 @@ textarea { min-height: 120px; }
 .phone-home div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
 .phone-home .ghost { height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--line) 80%, transparent); }
 @media (max-width: 720px) {
-  .top { align-items: stretch; flex-direction: column; gap: 8px; }
-  nav { justify-content: center; }
-  nav a { flex: 1 1 72px; min-width: 72px; }
+  .top { flex-direction: row; align-items: center; }
+  .bar-nav { display: none; }
+  .menu-toggle, .drawer-root { display: flex; }
   .segment.rates { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
-  .install-step { grid-template-columns: 1fr; }
+  .install-sheet { margin-inline: 10px; padding-inline: 14px; }
 }
