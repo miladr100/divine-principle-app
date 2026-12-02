@@ -28,7 +28,7 @@ function Branch({ node, depth }: { node: IndexNode; depth: number }) {
         </Link>
       )}
       {hasChildren ? (
-        <div className="index-panel">
+        <div className="index-panel" inert={!open}>
           <div className="index-panel-inner">
             {node.readable ? <Link className="index-row depth-read" href={`/ler/${node.id}`}><span className="index-mark" /><span className="index-label">Ler o texto</span></Link> : null}
             {node.children.map((child) => <Branch key={child.id} node={child} depth={depth + 1} />)}

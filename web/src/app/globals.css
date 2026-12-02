@@ -109,7 +109,9 @@ textarea { min-height: 120px; }
 .index-chevron.open { transform: rotate(180deg); }
 .index-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 280ms ease; }
 .index-branch.open > .index-panel { grid-template-rows: 1fr; }
-.index-panel-inner { position: relative; overflow: hidden; margin: 2px 0 6px 22px; padding: 6px 0 6px 14px; }
+.index-branch:not(.open) > .index-panel { pointer-events: none; }
+.index-panel-inner { position: relative; overflow: hidden; min-height: 0; margin-left: 22px; padding-left: 14px; }
+.index-branch.open > .index-panel > .index-panel-inner { margin: 2px 0 6px 22px; padding: 6px 0 6px 14px; }
 .index-panel-inner::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: color-mix(in srgb, var(--line) 85%, transparent); }
 .hit { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .hit strong { color: var(--accent); display: block; }
