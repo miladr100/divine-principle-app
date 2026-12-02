@@ -9,7 +9,8 @@ const LINKS = [
   { href: '/indice', label: 'Índice', icon: '☰' },
   { href: '/pesquisa', label: 'Pesquisa', icon: <SearchIcon /> },
   { href: '/estudo', label: 'Estudo', icon: '✎' },
-  { href: '/ajustes', label: 'Ajustes', icon: '⚙' }
+  { href: '/ajustes', label: 'Ajustes', icon: '⚙' },
+  { href: '/instalar', label: 'Instalar o site', icon: <InstallIcon /> }
 ];
 
 function Menu() {
@@ -53,6 +54,15 @@ function HomeIcon() {
     <svg className="nav-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 11.2 12 4l8 7.2" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M7.2 10.4V20h9.6v-9.6" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function InstallIcon() {
+  return (
+    <svg className="nav-svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M12 8v6.5M9.2 12.2 12 15l2.8-2.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

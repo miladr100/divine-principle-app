@@ -4,7 +4,9 @@ import { Shell } from '@/components/Shell';
 
 export const metadata: Metadata = {
   title: 'Princípio Divino',
-  description: 'Leitura do Princípio Divino na web'
+  description: 'Leitura do Princípio Divino na web',
+  appleWebApp: { capable: true, title: 'Princípio Divino', statusBarStyle: 'default' },
+  icons: { apple: '/book-icon.png' }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
