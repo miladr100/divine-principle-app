@@ -1,13 +1,14 @@
 # Princípio Divino
 
-Aplicativo de leitura da 7ª edição de 2014 do Princípio Divino, para Android e iOS.
+Aplicativo de leitura da 7ª edição de 2014 do Princípio Divino, para Android, iOS e web.
 
 O texto fica no aparelho. A leitura, a pesquisa, o áudio, os destaques e as notas funcionam sem servidor.
 
 ## Estrutura
 
 - `mobile` — app Expo com React Native e TypeScript
-- `server` — API Express preparada para sincronizar dados do leitor no MongoDB. O app ainda não chama essa API
+- `web` — o mesmo leitor em Next.js. Lê o JSON do mobile e sincroniza destaques, notas e ajustes na API
+- `server` — API Express para sincronizar os dados do leitor no MongoDB. O app mobile ainda guarda tudo no aparelho; a web usa esta API
 
 No mobile:
 
@@ -56,6 +57,18 @@ cd mobile
 yarn typecheck
 ```
 
+## Rodar na web
+
+A web usa o mesmo texto do mobile e a mesma API.
+
+```bash
+cd web
+yarn
+yarn dev
+```
+
+Abra `http://localhost:3000`. Para gravar destaques, notas e ajustes entre visitas, deixe o servidor no ar (`cd server` e `yarn dev`, com `MONGODB_URI`). Sem o MongoDB, a leitura continua e os dados ficam no navegador.
+
 ## Conteúdo do livro
 
 O texto estruturado está em `mobile/src/data/principioDivino2014.json`. Cada nó é uma parte, capítulo, seção ou subseção. Cada parágrafo tem um identificador estável, a cor editorial e as referências bíblicas.
@@ -71,4 +84,4 @@ yarn
 yarn dev
 ```
 
-Defina `MONGODB_URI` no `.env`. A API sobe em `http://localhost:4000` e expõe `GET /health` e `/api/sync/:userId`.
+Defina `MONGODB_URI` no `.env`. A API sobe em `http://localhost:4000` e expõe `GET /health` e `GET`/`PUT /api/sync/:userId`. A web aponta para ela com `NEXT_PUBLIC_API_URL` em `web/.env.local`.

@@ -2,7 +2,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
-  Reader: { sectionId: string; previousSectionId?: string };
+  Reader: { sectionId: string; previousSectionId?: string; paragraphId?: string };
 };
 
 export type TabParamList = {

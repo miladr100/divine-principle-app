@@ -107,6 +107,52 @@ export async function addHighlight(input: {
   );
 }
 
+export async function addBookmark(input: {
+  id: string;
+  sectionId: string;
+  paragraphId: string;
+  selectedText: string;
+}) {
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT INTO bookmarks (id, section_id, paragraph_id, selected_text, categories_json, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    input.id,
+    input.sectionId,
+    input.paragraphId,
+    input.selectedText,
+    '[]',
+    new Date().toISOString()
+  );
+}
+
+export type StudyEntry = {
+  id: string;
+  sectionId: string;
+  paragraphId: string;
+  selectedText: string;
+  noteText?: string;
+  createdAt: string;
+};
+
+export async function listStudyEntries(table: 'highlights' | 'notes' | 'bookmarks') {
+  const db = await getDb();
+  const noteColumn = table === 'notes' ? ', note_text' : '';
+  const rows = await db.getAllAsync<Record<string, string | null>>(
+    `SELECT id, section_id, paragraph_id, selected_text${noteColumn}, created_at
+     FROM ${table}
+     ORDER BY created_at DESC`
+  );
+  return rows.map((row) => ({
+    id: row.id ?? '',
+    sectionId: row.section_id ?? '',
+    paragraphId: row.paragraph_id ?? '',
+    selectedText: row.selected_text ?? '',
+    noteText: row.note_text ?? undefined,
+    createdAt: row.created_at ?? ''
+  }));
+}
+
 export async function addNote(input: {
   id: string;
   sectionId: string;

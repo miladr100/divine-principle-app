@@ -15,9 +15,11 @@ const UserDataSchema = new Schema({
   notes: [{ id:String, sectionId:String, paragraphId:String, selectedText:String, noteText:String, createdAt:Date }],
   bookmarks: [{ id:String, sectionId:String, paragraphId:String, selectedText:String, categoryIds:[String], createdAt:Date }],
   categories: [{ id:String, name:String }],
+  likedDays: { type: [Number], default: [] },
   settings: {
     fontSize:Number, speechRate:Number, autoContinueSection:Boolean,
-    showEditorialColors:Boolean, readingDepth:String, darkMode:Boolean
+    showEditorialColors:Boolean, readingDepth:String, darkMode:Boolean,
+    appearance:String, scrollSpeed:Number, scrollAtEnd:String
   }
 }, { timestamps:true });
 

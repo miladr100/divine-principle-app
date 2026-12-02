@@ -10,7 +10,7 @@ import { buildReaderHtml, readerArticleHtml } from '../services/readerHtml';
 import { getNextSection, getPreviousReadableSection, getSection } from '../services/bookService';
 import { readerLocation } from '../data/bookCatalog';
 import { visibleParagraphText } from '../services/editorialText';
-import { addHighlight, addNote, markPreviousSectionCompleted, saveLastParagraph } from '../db/database';
+import { addBookmark, addHighlight, addNote, markPreviousSectionCompleted, saveLastParagraph } from '../db/database';
 import { useSettingsStore } from '../state/useSettingsStore';
 import { usePalette } from '../theme/palette';
 
@@ -41,6 +41,7 @@ export function ReaderScreen() {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [bible, setBible] = useState<{ label: string; text: string } | null>(null);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [studyChoice, setStudyChoice] = useState<Selection | null>(null);
   const [noteText, setNoteText] = useState('');
   const [audioOpen, setAudioOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
@@ -113,8 +114,17 @@ export function ReaderScreen() {
     }
     if (mountedSectionRef.current === current.id || !webReadyRef.current) return;
     mountedSectionRef.current = current.id;
-    webRef.current?.injectJavaScript(`window.__replaceReader(${JSON.stringify(readerArticleHtml(options))}); true;`);
-  }, [route.params.sectionId, styleKey, settings.fontSize, settings.showEditorialColors, settings.readingDepth, settings.appearance]);
+    const focus = route.params.paragraphId
+      ? `document.getElementById(${JSON.stringify(route.params.paragraphId)})?.scrollIntoView({block:'center'});`
+      : '';
+    webRef.current?.injectJavaScript(`window.__replaceReader(${JSON.stringify(readerArticleHtml(options))}); ${focus} true;`);
+  }, [route.params.sectionId, route.params.paragraphId, styleKey, settings.fontSize, settings.showEditorialColors, settings.readingDepth, settings.appearance]);
+
+  useEffect(() => {
+    const paragraphId = route.params.paragraphId;
+    if (!paragraphId || !webReadyRef.current || mountedSectionRef.current !== route.params.sectionId) return;
+    webRef.current?.injectJavaScript(`document.getElementById(${JSON.stringify(paragraphId)})?.scrollIntoView({block:'center'}); true;`);
+  }, [route.params.paragraphId, route.params.sectionId]);
 
   useEffect(() => {
     const px = Math.round(32 * settings.scrollSpeed);
@@ -233,16 +243,14 @@ export function ReaderScreen() {
   const previous = getPreviousReadableSection(section.id);
   const next = getNextSection(section.id);
 
-  const handleSelection = (selected: Selection) => {
-    Alert.alert('Estudar trecho', selected.text, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Destacar', onPress: async () => {
-        await addHighlight({ id: `hl-${Date.now()}`, sectionId: section.id, paragraphId: selected.paragraphId, selectedText: selected.text, startOffset: selected.startOffset, endOffset: selected.endOffset });
-        Alert.alert('Salvo', 'Trecho destacado em rosa.');
-      } },
-      { text: 'Nota', onPress: () => setNoteOpen(true) },
-      { text: 'Compartilhar', onPress: () => Share.share({ message: `“${selected.text}”\n— Princípio Divino` }) }
-    ]);
+  const saveHighlight = async (selected: Selection) => {
+    await addHighlight({ id: `hl-${Date.now()}`, sectionId: section.id, paragraphId: selected.paragraphId, selectedText: selected.text, startOffset: selected.startOffset, endOffset: selected.endOffset });
+    Alert.alert('Salvo', 'Trecho destacado em rosa.');
+  };
+
+  const saveBookmark = async (selected: Selection) => {
+    await addBookmark({ id: `bm-${Date.now()}`, sectionId: section.id, paragraphId: selected.paragraphId, selectedText: selected.text });
+    Alert.alert('Salvo', 'Trecho guardado em Meu Estudo.');
   };
 
   const ink = { color: colors.text };
@@ -312,6 +320,10 @@ export function ReaderScreen() {
         const { autoScroll, scrollSpeed } = useSettingsStore.getState();
         const px = Math.round(32 * scrollSpeed);
         webRef.current?.injectJavaScript(`window.__setAutoScroll && window.__setAutoScroll(${autoScroll}, ${px}); true;`);
+        const paragraphId = route.params.paragraphId;
+        if (paragraphId) {
+          webRef.current?.injectJavaScript(`document.getElementById(${JSON.stringify(paragraphId)})?.scrollIntoView({ block:'center' }); true;`);
+        }
       }}
       style={[styles.web, { backgroundColor: colors.bg, opacity: webVisible ? 1 : 0 }]}
       containerStyle={{ backgroundColor: colors.bg }}
@@ -319,7 +331,7 @@ export function ReaderScreen() {
         try {
           const msg = JSON.parse(event.nativeEvent.data);
           if (msg.type === 'paragraphTap') speakFrom(msg.paragraphId);
-          if (msg.type === 'selection') { setSelection(msg); setTimeout(() => handleSelection(msg), 0); }
+          if (msg.type === 'selection') { setSelection(msg); setStudyChoice(msg); }
           if (msg.type === 'bibleRef') setBible({ label: msg.label, text: msg.text });
           if (msg.type === 'footnote') {
             const passage = /\d+\s*:\s*\d+/.test(msg.text ?? '');
@@ -445,6 +457,27 @@ export function ReaderScreen() {
           <Text style={[styles.modalText, ink]}>{bible?.text}</Text>
           <Text style={[styles.close, { color: colors.link }]}>Fechar</Text>
         </View>
+      </Pressable>
+    </Modal>
+
+    <Modal visible={!!studyChoice} transparent animationType="slide" onRequestClose={() => setStudyChoice(null)}>
+      <Pressable style={styles.sheetOverlay} onPress={() => setStudyChoice(null)}>
+        <Pressable style={[styles.audioSheet, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => undefined}>
+          <Text style={[styles.modalTitle, { color: colors.accent }]}>Estudar trecho</Text>
+          <Text style={[styles.modalText, ink]} numberOfLines={4}>{studyChoice?.text}</Text>
+          <TouchableOpacity style={[styles.scrollToggle, { backgroundColor: colors.read, marginTop: 16 }]} onPress={() => { const chosen = studyChoice; setStudyChoice(null); if (chosen) saveHighlight(chosen); }}>
+            <Text style={[styles.audioActionText, ink]}>Destacar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.scrollToggle, { backgroundColor: colors.read, marginTop: 8 }]} onPress={() => { const chosen = studyChoice; setStudyChoice(null); if (chosen) saveBookmark(chosen); }}>
+            <Text style={[styles.audioActionText, ink]}>Salvar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.scrollToggle, { backgroundColor: colors.read, marginTop: 8 }]} onPress={() => { setStudyChoice(null); setNoteOpen(true); }}>
+            <Text style={[styles.audioActionText, ink]}>Nota</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.scrollToggle, { backgroundColor: colors.read, marginTop: 8 }]} onPress={() => { const chosen = studyChoice; setStudyChoice(null); if (chosen) Share.share({ message: `“${chosen.text}”\n— Princípio Divino` }); }}>
+            <Text style={[styles.audioActionText, ink]}>Compartilhar</Text>
+          </TouchableOpacity>
+        </Pressable>
       </Pressable>
     </Modal>
 
