@@ -110,7 +110,8 @@ mark { background: #ffe08a; color: #10212a; border-radius: 2px; }
 .sheet { width: min(640px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 18px 18px 0 0; padding: 20px; }
 .sheet button, .sheet a { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; text-align: center; margin-top: 8px; }
 .sheet button svg { display: block; flex: none; }
-input[type="search"], textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+input[type="search"], textarea { width: 100%; background: var(--bg); color: var(--text); caret-color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+input[type="search"]::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 textarea { min-height: 120px; }
 .index { background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 24px; padding: 14px 12px; }
 .index-branch { position: relative; }
@@ -216,6 +217,7 @@ textarea { min-height: 120px; }
 .auth-card .auth-form + .auth-form { padding-top: 8px; border-top: 1px solid var(--line); }
 .auth-form label { display: flex; flex-direction: column; gap: 6px; font-family: "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; }
 .auth-form input { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); color: var(--text); padding: 12px 14px; font-family: "Segoe UI", sans-serif; font-weight: 500; }
+.auth-form input[readonly] { color: var(--muted); }
 .auth-form button, .auth-quiet { border: 0; border-radius: 999px; min-height: 46px; background: var(--accent); color: var(--chrome); font-family: "Segoe UI", sans-serif; font-weight: 800; cursor: pointer; }
 .auth-form button:disabled { opacity: 0.7; cursor: progress; }
 .auth-quiet { background: transparent; color: var(--text); border: 1px solid var(--border); }

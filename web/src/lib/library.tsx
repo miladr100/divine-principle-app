@@ -18,6 +18,7 @@ type LibraryValue = {
   addHighlight: (item: StudyItem) => void;
   addBookmark: (item: StudyItem) => void;
   addNote: (item: StudyItem) => void;
+  removeStudyItem: (kind: 'highlights' | 'bookmarks' | 'notes', id: string) => void;
 };
 
 const LibraryContext = createContext<LibraryValue | null>(null);
@@ -124,7 +125,15 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     })),
     addHighlight: (item) => setDoc((current) => ({ ...current, highlights: [item, ...current.highlights] })),
     addBookmark: (item) => setDoc((current) => ({ ...current, bookmarks: [item, ...current.bookmarks] })),
-    addNote: (item) => setDoc((current) => ({ ...current, notes: [item, ...current.notes] }))
+    addNote: (item) => setDoc((current) => ({ ...current, notes: [item, ...current.notes] })),
+    removeStudyItem: (kind, id) => {
+      const updatedAt = new Date().toISOString();
+      setDoc((current) => ({
+        ...current,
+        [kind]: current[kind].filter((item) => item.id !== id),
+        updatedAt
+      }));
+    }
   }), [account, doc, ready]);
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;

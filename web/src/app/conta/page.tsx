@@ -81,6 +81,10 @@ export default function ContaPage() {
     <AuthCard title="Conta">
       <form className="auth-form" onSubmit={saveName}>
         <label>
+          E-mail
+          <input type="email" value={account.email} readOnly aria-readonly="true" />
+        </label>
+        <label>
           Nome
           <input autoComplete="name" required minLength={2} maxLength={80} value={name} onChange={(event) => setName(event.target.value)} />
         </label>
