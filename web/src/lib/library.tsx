@@ -1,13 +1,17 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { API } from './api';
 import { UserDocument, Settings, StudyItem, emptyDocument } from './public';
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? '';
+type Account = { email: string; name: string };
 
 type LibraryValue = {
   ready: boolean;
+  account: Account | null;
   doc: UserDocument;
+  logout: () => Promise<void>;
+  rename: (name: string) => void;
   setSettings: (patch: Partial<Settings>) => void;
   toggleLike: (day: number) => void;
   remember: (sectionId: string, paragraphId?: string) => void;
@@ -22,40 +26,73 @@ function storageKey(userId: string) {
   return `pd-user:${userId}`;
 }
 
+function localId() {
+  let id = localStorage.getItem('pd-user-id');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('pd-user-id', id);
+  }
+  return id;
+}
+
+function readLocal(id: string) {
+  const raw = localStorage.getItem(storageKey(id));
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as UserDocument;
+  } catch {
+    return null;
+  }
+}
+
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [doc, setDoc] = useState<UserDocument>(emptyDocument);
+  const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(false);
   const userId = useRef('');
+  const authed = useRef(false);
 
   useEffect(() => {
-    let id = localStorage.getItem('pd-user-id');
-    if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem('pd-user-id', id);
-    }
-    userId.current = id;
-    const raw = localStorage.getItem(storageKey(id));
-    const local = raw ? JSON.parse(raw) as UserDocument : null;
-    fetch(`${API}/api/sync/${id}`)
-      .then(async (response) => {
+    let cancel = false;
+    (async () => {
+      let me: (Account & { userId: string }) | null = null;
+      try {
+        const response = await fetch(`${API}/api/auth/me`, { credentials: 'include', signal: AbortSignal.timeout(4000) });
+        if (response.ok) me = await response.json();
+      } catch {
+        me = null;
+      }
+      if (cancel) return;
+      const id = me?.userId || localId();
+      userId.current = id;
+      authed.current = Boolean(me);
+      setAccount(me ? { email: me.email, name: me.name } : null);
+      const local = readLocal(id);
+      const url = me ? `${API}/api/me/sync` : `${API}/api/sync/${id}`;
+      try {
+        const response = await fetch(url, { credentials: 'include', signal: AbortSignal.timeout(4000) });
         const remote = response.ok ? await response.json() as (UserDocument & { settings?: Partial<Settings> }) | null : null;
         const localTime = Date.parse(local?.updatedAt || '') || 0;
         const remoteTime = Date.parse(remote?.updatedAt || '') || 0;
         const chosen = remote && remoteTime >= localTime ? normalize(remote) : local ? normalize(local) : emptyDocument();
-        setDoc(chosen);
-      })
-      .catch(() => {
-        if (local) setDoc(normalize(local));
-      })
-      .finally(() => setReady(true));
+        if (!cancel) setDoc(chosen);
+      } catch {
+        if (!cancel && local) setDoc(normalize(local));
+      } finally {
+        if (!cancel) setReady(true);
+      }
+    })();
+    return () => { cancel = true; };
   }, []);
 
   useEffect(() => {
     if (!ready || !userId.current) return;
     localStorage.setItem(storageKey(userId.current), JSON.stringify(doc));
+    const url = authed.current ? `${API}/api/me/sync` : `${API}/api/sync/${userId.current}`;
     const timer = window.setTimeout(() => {
-      fetch(`${API}/api/sync/${userId.current}`, {
+      fetch(url, {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...doc, userId: userId.current, settings: { ...doc.settings, darkMode: doc.settings.appearance !== 'light' } })
       }).catch(() => undefined);
@@ -69,7 +106,13 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<LibraryValue>(() => ({
     ready,
+    account,
     doc,
+    logout: async () => {
+      await fetch(`${API}/api/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => undefined);
+      window.location.href = '/';
+    },
+    rename: (name) => setAccount((current) => current ? { ...current, name } : current),
     setSettings: (patch) => setDoc((current) => ({ ...current, settings: { ...current.settings, ...patch } })),
     toggleLike: (day) => setDoc((current) => ({
       ...current,
@@ -82,7 +125,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     addHighlight: (item) => setDoc((current) => ({ ...current, highlights: [item, ...current.highlights] })),
     addBookmark: (item) => setDoc((current) => ({ ...current, bookmarks: [item, ...current.bookmarks] })),
     addNote: (item) => setDoc((current) => ({ ...current, notes: [item, ...current.notes] }))
-  }), [doc, ready]);
+  }), [account, doc, ready]);
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }

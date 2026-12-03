@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { isPublicPath } from '@/lib/access';
 import { LibraryProvider, useLibrary } from '@/lib/library';
 
 const LINKS = [
@@ -16,7 +17,8 @@ const LINKS = [
 
 function Menu() {
   const pathname = usePathname();
-  const { doc } = useLibrary();
+  const { doc, account } = useLibrary();
+  const signedIn = Boolean(account);
   const [open, setOpen] = useState(false);
   const place = doc.lastLocation;
   const readHref = place?.sectionId ? `/ler/${place.sectionId}${place.paragraphId ? `?p=${place.paragraphId}` : ''}` : '/indice';
@@ -38,7 +40,7 @@ function Menu() {
   return (
     <>
       <nav className="bar-nav">
-        <MenuLinks pathname={pathname} readHref={readHref} />
+        <MenuLinks pathname={pathname} readHref={readHref} signedIn={signedIn} accountHref={account ? '/conta' : '/entrar'} accountLabel={account ? 'Conta' : 'Entrar'} />
       </nav>
       <button type="button" className="menu-toggle" aria-expanded={open} aria-controls="side-menu" onClick={() => setOpen(true)}>
         <HamburgerIcon />
@@ -51,14 +53,23 @@ function Menu() {
             <strong>Menu</strong>
             <button type="button" className="drawer-close" aria-label="Fechar" onClick={close}><CloseIcon /></button>
           </div>
-          <MenuLinks pathname={pathname} readHref={readHref} onNavigate={close} />
+          <MenuLinks pathname={pathname} readHref={readHref} signedIn={signedIn} accountHref={account ? '/conta' : '/entrar'} accountLabel={account ? 'Conta' : 'Entrar'} onNavigate={close} />
         </nav>
       </div>
     </>
   );
 }
 
-function MenuLinks({ pathname, readHref, onNavigate }: { pathname: string; readHref: string; onNavigate?: () => void }) {
+function MenuLinks({ pathname, readHref, signedIn, accountHref, accountLabel, onNavigate }: { pathname: string; readHref: string; signedIn: boolean; accountHref: string; accountLabel: string; onNavigate?: () => void }) {
+  const accountLink = accountHref ? { href: accountHref, label: accountLabel, icon: <AccountIcon /> } : null;
+  if (!signedIn) {
+    return (
+      <>
+        <NavLink link={LINKS[0]} pathname={pathname} onNavigate={onNavigate} />
+        {accountLink ? <NavLink link={accountLink} pathname={pathname} onNavigate={onNavigate} /> : null}
+      </>
+    );
+  }
   return (
     <>
       {LINKS.slice(0, 2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />)}
@@ -67,6 +78,7 @@ function MenuLinks({ pathname, readHref, onNavigate }: { pathname: string; readH
         <span>Ler</span>
       </Link>
       {LINKS.slice(2).map((link) => <NavLink key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />)}
+      {accountLink ? <NavLink link={accountLink} pathname={pathname} onNavigate={onNavigate} /> : null}
     </>
   );
 }
@@ -78,6 +90,15 @@ function NavLink({ link, pathname, onNavigate }: { link: typeof LINKS[number]; p
       <span className="nav-icon" aria-hidden="true">{link.icon}</span>
       <span>{link.label}</span>
     </Link>
+  );
+}
+
+function AccountIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M5 19.2c1.4-3 3.8-4.4 7-4.4s5.6 1.4 7 4.4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -133,19 +154,33 @@ function SearchIcon() {
   );
 }
 
+function Frame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { ready, account } = useLibrary();
+  const open = isPublicPath(pathname);
+
+  useEffect(() => {
+    if (ready && !account && !open) window.location.replace('/entrar');
+  }, [ready, account, open]);
+
+  return (
+    <div className="app">
+      <header className="top">
+        <Link href="/" className="brand">
+          <img src="/book-icon.png" alt="" width={36} height={36} className="brand-icon" />
+          <span>Princípio Divino</span>
+        </Link>
+        <Menu />
+      </header>
+      <main>{open || (ready && account) ? children : <p className="auth-wait">Carregando…</p>}</main>
+    </div>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <LibraryProvider>
-      <div className="app">
-        <header className="top">
-          <Link href="/" className="brand">
-            <img src="/book-icon.png" alt="" width={36} height={36} className="brand-icon" />
-            <span>Princípio Divino</span>
-          </Link>
-          <Menu />
-        </header>
-        <main>{children}</main>
-      </div>
+      <Frame>{children}</Frame>
     </LibraryProvider>
   );
 }

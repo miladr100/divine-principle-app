@@ -13,6 +13,14 @@
   },
   "rewrites": [
     {
+      "source": "/api/auth/(.*)",
+      "destination": { "service": "server" }
+    },
+    {
+      "source": "/api/me/(.*)",
+      "destination": { "service": "server" }
+    },
+    {
       "source": "/api/sync/(.*)",
       "destination": { "service": "server" }
     },
