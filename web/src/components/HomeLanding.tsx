@@ -1,135 +1,160 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
-const PHRASES = ['Ouvir', 'Ler', 'Rolar', 'Destacar'];
+const FEATURES = [
+  { title: 'Ler', text: 'Parte, capítulo e seção no índice. A barra embaixo leva ao trecho seguinte.', icon: <BookIcon /> },
+  { title: 'Ouvir', text: 'O play lê em voz alta e ilumina a frase que está sendo lida.', icon: <PlayIcon /> },
+  { title: 'Rolar', text: 'A página desce sozinha, no ritmo que você escolher em Ajustes.', icon: <ScrollIcon /> },
+  { title: 'Destacar', text: 'Selecione uma frase para destacar, anotar, salvar e compartilhar.', icon: <MarkIcon /> }
+];
+
+const STEPS = [
+  { title: 'Crie a conta', text: 'Nome, e-mail e senha. Leva um minuto.' },
+  { title: 'Abra o texto', text: 'Escolha a seção no índice ou continue de onde parou.' },
+  { title: 'Guarde o estudo', text: 'Destaques, notas e marcadores ficam na sua conta.' }
+];
 
 export function HomeLanding({ quote, reflection }: { day: number; quote: string; reflection: string; sectionId?: string }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const total = 4;
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const apply = () => setReduced(media.matches);
-    apply();
-    media.addEventListener('change', apply);
-    return () => media.removeEventListener('change', apply);
+    const items = root.current?.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (!items?.length) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (reduced || paused) return;
-    const timer = window.setTimeout(() => setIndex((current) => (current + 1) % total), 5200);
-    return () => window.clearTimeout(timer);
-  }, [index, paused, reduced]);
-
-  function go(next: number) {
-    setIndex((next + total) % total);
-  }
-
   return (
-    <div className="home-landing">
-      <section className="home-hero">
-        <span className="home-orb" aria-hidden="true" />
-        <span className="home-orb home-orb-b" aria-hidden="true" />
-        <div className="home-hero-copy">
-          <p className="home-kicker">
-            <img src="/book-icon.png" alt="" width={28} height={28} />
+    <div className="landing" ref={root}>
+      <section className="landing-hero">
+        <div className="landing-glow" aria-hidden="true" />
+        <div className="landing-copy">
+          <p className="landing-kicker">
+            <img src="/book-icon.png" alt="" width={26} height={26} />
             Princípio Divino
           </p>
-          <h1>Leia, ouça e guarde o que estudar.</h1>
-          <p>Crie a conta para usar o Princípio Divino com o estudo acompanhando você.</p>
-          <div className="home-cta">
-            <Link className="home-primary" href="/criar-conta">Criar conta</Link>
-            <Link className="home-secondary" href="/entrar">Entrar</Link>
+          <h1>Leia, ouça e <em>estude</em> o Princípio Divino.</h1>
+          <p className="landing-lede">O livro inteiro, com leitura em voz, rolagem automática e o seu estudo guardado na conta.</p>
+          <div className="landing-cta">
+            <Link className="landing-btn primary" href="/criar-conta">Criar conta</Link>
+            <Link className="landing-btn ghost" href="/entrar">Já tenho conta</Link>
           </div>
+          <ul className="landing-perks">
+            <li>Celular e computador</li>
+            <li>Continua de onde parou</li>
+            <li>Instale o site na tela inicial</li>
+          </ul>
+        </div>
+
+        <div className="landing-preview" aria-hidden="true">
+          <div className="preview-card">
+            <p className="preview-eyebrow">Capítulo 1 · O Princípio da Criação</p>
+            <p className="preview-title">A Ação de Dar e Receber</p>
+            <p className="preview-line speaking">Por meio da ação da Energia Primária Universal, os elementos sujeito e objeto de cada ser formam uma base comum e entram em interação.</p>
+            <p className="preview-line">Analisemos, em detalhes, <mark>Deus e Sua Criação</mark> em termos da Energia Primária Universal e da ação de dar e receber.</p>
+            <div className="preview-bar">
+              <span className="preview-key">‹</span>
+              <span className="preview-key play"><PlayIcon /></span>
+              <span className="preview-name">Rolar</span>
+              <span className="preview-key">›</span>
+            </div>
+          </div>
+          <span className="preview-chip chip-a"><PlayIcon /> Ouvindo</span>
+          <span className="preview-chip chip-b"><MarkIcon /> Destaque salvo</span>
         </div>
       </section>
 
-      <ul className="home-words">
-        {PHRASES.map((phrase) => <li key={phrase}>{phrase}</li>)}
-      </ul>
-
-      <section>
-        <h2>Como funciona</h2>
-        <div className="home-steps">
-          <article className="home-step">
-            <b>1</b>
-            <h3>Crie a conta</h3>
-            <p>E-mail e senha. O que você marcar deixa de ficar só neste aparelho.</p>
-          </article>
-          <article className="home-step">
-            <b>2</b>
-            <h3>Abra o texto</h3>
-            <p>O índice leva ao capítulo. Dá para ouvir e deixar a página rolar.</p>
-          </article>
-          <article className="home-step">
-            <b>3</b>
-            <h3>Marque o trecho</h3>
-            <p>Destaque, nota ou marcador. Na volta, a leitura abre na mesma frase.</p>
-          </article>
+      <section className="landing-section">
+        <header className="landing-head" data-reveal>
+          <p className="eyebrow">O que você encontra</p>
+          <h2>Tudo para ler com calma e estudar a fundo</h2>
+        </header>
+        <div className="landing-features">
+          {FEATURES.map((feature, index) => (
+            <article key={feature.title} className="landing-feature" data-reveal style={{ transitionDelay: `${index * 70}ms` }}>
+              <span className="landing-icon">{feature.icon}</span>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      <section
-        className="home-stage"
-        aria-roledescription="carrossel"
-        aria-label="O que dá para fazer"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') go(index + 1);
-          if (event.key === 'ArrowLeft') go(index - 1);
-        }}
-      >
-        <div className="home-viewport">
-          <div className="home-track" style={{ transform: `translateX(-${index * 100}%)` }}>
-            <article className="home-slide" aria-hidden={index !== 0}>
-              <p className="eyebrow">Ler</p>
-              <h2>O livro, capítulo por capítulo</h2>
-              <p>A parte, o capítulo e a seção ficam no índice. A barra embaixo segue para o trecho seguinte.</p>
-              <Link className="home-secondary" href="/criar-conta">Criar conta</Link>
-            </article>
-            <article className="home-slide" aria-hidden={index !== 1}>
-              <p className="eyebrow">Ouvir</p>
-              <h2>A frase acompanha a leitura em voz</h2>
-              <p>O play ilumina o que está sendo lido. A rolagem segue no ritmo que você escolher em Ajustes.</p>
-              <Link className="home-secondary" href="/criar-conta">Criar conta</Link>
-            </article>
-            <article className="home-slide" aria-hidden={index !== 2}>
-              <p className="eyebrow">Estudar</p>
-              <h2>Selecione uma frase, salve e compartilhe</h2>
-              <p>Destaque, nota, marcador, cópia ou compartilhar. O estudo reunido fica na sua conta.</p>
-              <Link className="home-secondary" href="/criar-conta">Criar conta</Link>
-            </article>
-            <article className="home-slide" aria-hidden={index !== 3}>
-              <p className="eyebrow">Hoje</p>
-              <p className="quote">“{quote}”</p>
-              <p>{reflection}</p>
-              <Link className="home-secondary" href="/criar-conta">Criar conta para ler</Link>
-            </article>
-          </div>
-        </div>
-        <div className="home-slide-nav">
-          <button type="button" aria-label="Banner anterior" onClick={() => go(index - 1)}>‹</button>
-          <div className="home-dots">
-            {['Ler', 'Ouvir', 'Estudar', 'Hoje'].map((label, dot) => (
-              <button key={label} type="button" className={dot === index ? 'on' : undefined} aria-label={label} aria-current={dot === index ? 'true' : undefined} onClick={() => go(dot)} />
-            ))}
-          </div>
-          <button type="button" aria-label="Próximo banner" onClick={() => go(index + 1)}>›</button>
-        </div>
+      <section className="landing-section">
+        <header className="landing-head" data-reveal>
+          <p className="eyebrow">Como começar</p>
+          <h2>Três passos</h2>
+        </header>
+        <ol className="landing-steps">
+          {STEPS.map((step, index) => (
+            <li key={step.title} data-reveal style={{ transitionDelay: `${index * 90}ms` }}>
+              <b>{index + 1}</b>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="home-invite">
-        <h2>Crie a conta para usar o Princípio Divino.</h2>
-        <p>Leva um minuto. Depois, a leitura, o áudio e as marcas acompanham a sua conta.</p>
-        <Link className="home-primary" href="/criar-conta">Criar conta</Link>
+      <section className="landing-quote" data-reveal>
+        <p className="eyebrow">Frase de hoje</p>
+        <blockquote>“{quote}”</blockquote>
+        <p>{reflection}</p>
+      </section>
+
+      <section className="landing-final" data-reveal>
+        <h2>Comece o seu estudo hoje.</h2>
+        <p>Crie a conta e a leitura, o áudio e as marcas passam a acompanhar você.</p>
+        <div className="landing-cta">
+          <Link className="landing-btn primary" href="/criar-conta">Criar conta</Link>
+          <Link className="landing-btn ghost" href="/entrar">Entrar</Link>
+        </div>
       </section>
     </div>
+  );
+}
+
+function BookIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z" />
+      <path d="M12 6.5v13" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+
+function ScrollIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="6" y="3" width="12" height="18" rx="6" />
+      <path d="M12 7v4" />
+      <path d="m9 15 3 3 3-3" />
+    </svg>
+  );
+}
+
+function MarkIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m14.5 4.5 5 5L10 19H5v-5l9.5-9.5Z" />
+      <path d="M4 22h16" />
+    </svg>
   );
 }
