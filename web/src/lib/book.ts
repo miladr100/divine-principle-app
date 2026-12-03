@@ -118,3 +118,15 @@ export function sectionLabel(sectionId: string) {
   const node = getBookNode(sectionId);
   return node ? nodeLabel(node) : 'Trecho';
 }
+
+export function locationTitles() {
+  const titles: Record<string, string> = {};
+  const walk = (nodes: IndexNode[]) => {
+    for (const node of nodes) {
+      titles[node.id] = node.label;
+      walk(node.children);
+    }
+  };
+  walk(indexTree());
+  return titles;
+}

@@ -3,7 +3,7 @@
 import { ContinueReading, HomeActions } from './HomeActions';
 import { InstallBanner } from './InstallBanner';
 
-export function HomeToday({ day, quote, reflection, sectionId }: { day: number; quote: string; reflection: string; sectionId?: string }) {
+export function HomeToday({ day, quote, reflection, sectionId, titles }: { day: number; quote: string; reflection: string; sectionId?: string; titles: Record<string, string> }) {
   return (
     <>
       <InstallBanner />
@@ -13,7 +13,7 @@ export function HomeToday({ day, quote, reflection, sectionId }: { day: number; 
         <p>{reflection}</p>
         <HomeActions day={day} sectionId={sectionId} shareText={`“${quote}”\n\n${reflection}`} />
       </section>
-      <ContinueReading fallbackId={sectionId} />
+      <ContinueReading fallbackId={sectionId} titles={titles} />
     </>
   );
 }

@@ -3,17 +3,18 @@
 import Link from 'next/link';
 import { useLibrary } from '@/lib/library';
 
-export function ContinueReading({ fallbackId }: { fallbackId?: string }) {
+export function ContinueReading({ fallbackId, titles }: { fallbackId?: string; titles: Record<string, string> }) {
   const { doc } = useLibrary();
   const sectionId = doc.lastLocation?.sectionId || fallbackId;
   const paragraph = doc.lastLocation?.paragraphId;
   const href = sectionId ? `/ler/${sectionId}${paragraph ? `?p=${paragraph}` : ''}` : '/indice';
+  const title = sectionId ? titles[sectionId] : undefined;
   return (
     <>
       <h2>Continuar</h2>
       <Link className="card continue" href={href}>
-        <strong>{doc.lastLocation ? 'De onde você parou' : 'Leitura de hoje'}</strong>
-        <span className="muted">Abrir o texto</span>
+        <strong>{title || (doc.lastLocation ? 'De onde você parou' : 'Leitura de hoje')}</strong>
+        <span className="muted">{doc.lastLocation ? 'De onde você parou' : 'Abrir o texto'}</span>
       </Link>
     </>
   );

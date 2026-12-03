@@ -37,6 +37,37 @@ export function Reader({ section }: { section: PublicSection }) {
   }, [section.id]);
 
   useEffect(() => {
+    if (!speaking) return;
+    const mobile = window.matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+    if (!mobile) {
+      document.getElementById(speaking)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    let attempts = 0;
+    let done = false;
+    const align = () => {
+      if (done || attempts > 4) return;
+      const element = document.getElementById(speaking);
+      if (!element) return;
+      const header = document.querySelector('.top');
+      const headerHeight = header instanceof HTMLElement ? header.getBoundingClientRect().height : 0;
+      const delta = element.getBoundingClientRect().top - headerHeight - 12;
+      if (Math.abs(delta) <= 2) return;
+      attempts += 1;
+      window.scrollBy(0, delta);
+    };
+    align();
+    const retry = window.setTimeout(align, 320);
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', align);
+    return () => {
+      done = true;
+      window.clearTimeout(retry);
+      viewport?.removeEventListener('resize', align);
+    };
+  }, [speaking]);
+
+  useEffect(() => {
     if (!scrolling) {
       cancelAnimationFrame(frame.current);
       return;
@@ -96,7 +127,6 @@ export function Reader({ section }: { section: PublicSection }) {
       }
       const item = spoken[index];
       setSpeaking(item.id);
-      document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const utterance = new SpeechSynthesisUtterance(item.text);
       utterance.lang = 'pt-BR';
       utterance.rate = settings.speechRate;
@@ -162,7 +192,7 @@ export function Reader({ section }: { section: PublicSection }) {
         <button className="action icon-btn" aria-label="Próxima seção" disabled={!section.nextId} onClick={() => section.nextId && router.push(`/ler/${section.nextId}`)}>
           <Chevron direction="right" />
         </button>
-        <button className="action" onClick={() => setScrolling((value) => !value)}>{scrolling ? 'Parar rolagem' : 'Rolar'}</button>
+        <button className="action" onClick={() => setScrolling((value) => !value)}>{scrolling ? 'Parar' : 'Rolar'}</button>
       </div>
       {popup ? (
         <div className="overlay" onClick={() => setPopup(null)}>

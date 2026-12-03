@@ -1,4 +1,4 @@
-import { reflectionForDate } from '@/lib/book';
+import { locationTitles, reflectionForDate } from '@/lib/book';
 import { HomeSwitch } from '@/components/HomeSwitch';
 
 export default function HomePage() {
@@ -9,6 +9,7 @@ export default function HomePage() {
       quote={reflection.trecho}
       reflection={reflection.reflexao}
       sectionId={reflection.sectionId}
+      titles={locationTitles()}
     />
   );
 }
