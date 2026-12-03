@@ -77,10 +77,5 @@ app.use('/api/auth', authRouter);
 app.use('/api/me', meRouter);
 app.use('/api/sync', syncRouter);
 
-if (!process.env.VERCEL) {
-  const port = Number(process.env.PORT || 4000);
-  connect().catch((error) => console.error(error));
-  app.listen(port, () => console.log(`API em http://localhost:${port}`));
-}
-
+export { connect };
 export default app;
