@@ -276,7 +276,7 @@ function ShareIcon() {
 }
 
 function passageToPaste(text: string) {
-  return `${text}\n\nApp do princípio Divino. Visite principio.vercel.app`;
+  return `${text}\n\nApp do princípio Divino. Visite https://principio-divino.vercel.app`;
 }
 
 function visibleText(paragraph: PublicParagraph, depth: ReadingDepth) {
