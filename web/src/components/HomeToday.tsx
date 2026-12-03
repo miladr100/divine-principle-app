@@ -1,10 +1,12 @@
 'use client';
 
 import { ContinueReading, HomeActions } from './HomeActions';
+import { InstallBanner } from './InstallBanner';
 
 export function HomeToday({ day, quote, reflection, sectionId }: { day: number; quote: string; reflection: string; sectionId?: string }) {
   return (
     <>
+      <InstallBanner />
       <h1>{greeting()}</h1>
       <section className="card">
         <p className="quote">“{quote}”</p>

@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { InstallIllustration, type InstallScene } from './InstallIllustration';
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 type Platform = 'iphone' | 'android';
-type Scene = 'safari-share' | 'safari-add' | 'safari-confirm' | 'home' | 'android-menu' | 'android-add' | 'confirm';
-
-const IPHONE: { title: string; note: string; scene: Scene }[] = [
+const IPHONE: { title: string; note: string; scene: InstallScene }[] = [
   {
     title: 'Abra o Safari, entre no site e toque em Compartilhar.',
     note: 'O botão fica na barra de baixo e tem uma seta para cima. No iOS mais recente, toque primeiro em ••• e depois em Compartilhar.',
@@ -30,7 +29,7 @@ const IPHONE: { title: string; note: string; scene: Scene }[] = [
   }
 ];
 
-const ANDROID: { title: string; note: string; scene: Scene }[] = [
+const ANDROID: { title: string; note: string; scene: InstallScene }[] = [
   {
     title: 'Abra o navegador do celular e toque no menu.',
     note: 'O menu costuma ser os três pontos no canto superior direito.',
@@ -38,7 +37,7 @@ const ANDROID: { title: string; note: string; scene: Scene }[] = [
   },
   {
     title: 'Toque em Adicionar à tela inicial.',
-    note: 'O nome pode variar um pouco conforme o celular. É a opção que coloca este site na tela.',
+    note: 'Dependendo da versão do navegador, a opção também pode aparecer como Instalar.',
     scene: 'android-add'
   },
   {
@@ -119,7 +118,7 @@ export default function InstallPage() {
               <p className="install-count"><b>{index + 1}</b> Passo {index + 1} de {steps.length}</p>
               <h2>{step.title}</h2>
               <p>{step.note}</p>
-              <Phone scene={step.scene} />
+              <InstallIllustration scene={step.scene} platform={platform} />
             </li>
           ))}
         </ol>
@@ -128,7 +127,12 @@ export default function InstallPage() {
           <p className="eyebrow">Enviar o guia</p>
           <h2>Mostre para a família e os amigos</h2>
           <p>Mande esta página para quem quiser o site na tela inicial do celular.</p>
-          <button type="button" className="install-now" onClick={share}>Enviar estas instruções</button>
+          <button type="button" className="install-now" onClick={share}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 16V3m-4 4 4-4 4 4m0 4h3v10H5V11h3" />
+            </svg>
+            Enviar estas instruções
+          </button>
         </section>
 
         <section className="install-faq">
@@ -147,77 +151,6 @@ export default function InstallPage() {
           </details>
         </section>
       </div>
-    </div>
-  );
-}
-
-function Phone({ scene }: { scene: Scene }) {
-  return (
-    <div className="phone" aria-hidden="true">
-      <div className="phone-bar"><b>9:41</b></div>
-      {scene === 'safari-share' ? <SafariShare /> : null}
-      {scene === 'safari-add' ? <MenuList highlight="Adicionar à Tela de Início" items={['Copiar', 'Adicionar à Tela de Início', 'Favorito']} /> : null}
-      {scene === 'safari-confirm' ? <Confirm action="Adicionar" /> : null}
-      {scene === 'home' ? <HomeGrid /> : null}
-      {scene === 'android-menu' ? <AndroidMenu /> : null}
-      {scene === 'android-add' ? <MenuList highlight="Adicionar à tela inicial" items={['Nova guia', 'Favoritos', 'Adicionar à tela inicial', 'Compartilhar']} /> : null}
-      {scene === 'confirm' ? <Confirm action="Adicionar" /> : null}
-    </div>
-  );
-}
-
-function SafariShare() {
-  return (
-    <>
-      <div className="phone-page">
-        <img src="/book-icon.png" alt="" width={36} height={36} />
-        <strong>Princípio Divino</strong>
-      </div>
-      <div className="phone-toolbar">
-        <i>‹</i>
-        <i className="hit">↑</i>
-        <i>•</i>
-      </div>
-    </>
-  );
-}
-
-function AndroidMenu() {
-  return (
-    <>
-      <div className="phone-url">principio.vercel.app <b className="hit">⋮</b></div>
-      <div className="phone-page">
-        <img src="/book-icon.png" alt="" width={36} height={36} />
-        <strong>Princípio Divino</strong>
-      </div>
-    </>
-  );
-}
-
-function MenuList({ items, highlight }: { items: string[]; highlight: string }) {
-  return (
-    <div className="phone-sheet">
-      {items.map((item) => <div key={item} className={item === highlight ? 'hit' : ''}>{item}</div>)}
-    </div>
-  );
-}
-
-function Confirm({ action }: { action: string }) {
-  return (
-    <div className="phone-sheet confirm">
-      <img src="/book-icon.png" alt="" width={42} height={42} />
-      <strong>Princípio Divino</strong>
-      <small>principio.vercel.app</small>
-      <div className="phone-actions"><span>Cancelar</span><span className="hit">{action}</span></div>
-    </div>
-  );
-}
-
-function HomeGrid() {
-  return (
-    <div className="phone-home">
-      <div><img src="/book-icon.png" alt="" width={42} height={42} /><span>Princípio</span></div>
-      <div className="ghost" /><div className="ghost" /><div className="ghost" />
     </div>
   );
 }

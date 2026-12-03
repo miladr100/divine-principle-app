@@ -1,0 +1,94 @@
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  width: min(100%, 440px);
+  margin-block: 10px 0;
+  padding: 20px 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 12%, var(--read), var(--surface) 76%);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.device {
+  width: min(100%, 252px);
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #536274;
+  border-radius: 29px;
+  background: #1b2533;
+  box-shadow: 0 12px 24px #121b2c38;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 238px;
+  overflow: hidden;
+  border-radius: 23px;
+  background: #edf2f8;
+  color: #172338;
+  text-align: left;
+  font-size: .78rem;
+  line-height: 1.25;
+}
+
+.device[data-platform="android"] { border-radius: 23px; }
+.device[data-platform="android"] .screen { border-radius: 17px; }
+.status { display: flex; justify-content: space-between; padding: 9px 13px 5px; font-size: .64rem; }
+.gesture { width: 52px; height: 3px; margin: auto auto 6px; border-radius: 8px; background: currentColor; opacity: .6; }
+.browser { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 5px 9px 12px; }
+.browser[data-safari="true"] .site { order: -1; }
+.toolbar, .safariTools { display: flex; align-items: center; gap: 6px; }
+.safariTools { justify-content: space-around; color: #355575; }
+.address { flex: 1; min-width: 0; overflow-wrap: anywhere; padding: 7px 8px; border-radius: 20px; background: #dfe7f1; font-size: .68rem; }
+.toolbar > span:last-child:not(.address), .safariTools > span { display: grid; place-items: center; padding: 5px; border-radius: 9px; }
+.site { display: grid; flex: 1; align-content: center; gap: 8px; min-height: 120px; padding: 14px; border-radius: 13px; background: #fff; }
+.site > div, .siteIdentity { display: flex; align-items: center; gap: 8px; }
+.site .siteIcon { width: 28px; height: 28px; }
+.siteIcon { display: block; flex: none; border-radius: 9px; }
+.site i { height: 4px; border-radius: 6px; background: #dfe7f1; }
+.site i:last-child { width: 65%; }
+
+.target {
+  outline: 2px solid #1672b9;
+  outline-offset: -2px;
+  background: #d8efff;
+  color: #064c82;
+  font-weight: 750;
+}
+
+.sheet, .chromeMenu {
+  position: absolute;
+  z-index: 1;
+  right: 7px;
+  left: 7px;
+  padding: 9px;
+  border: 1px solid #d5e0ee;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 0 0 250px #12264238;
+}
+.sheet { bottom: 12px; }
+.chromeMenu { top: 28px; left: 22px; }
+.menuTitle { display: block; padding: 4px 8px; color: #415875; }
+.menuRow { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 8px; }
+.menuRow svg { flex: none; }
+.confirmIos, .confirmAndroid { display: grid; gap: 12px; margin: auto 8px; padding: 12px 9px; border: 1px solid #d5e0ee; border-radius: 13px; background: #fff; }
+.confirmIos { margin-top: 6px; }
+.confirmAndroid { text-align: center; }
+.siteIdentity { padding: 8px 6px; border-radius: 9px; background: #edf2f8; text-align: left; }
+.siteIdentity > div { min-width: 0; }
+.siteIdentity small { display: block; overflow-wrap: anywhere; color: #405573; }
+.actions { display: flex; justify-content: space-between; gap: 4px; color: #355575; }
+.actions > span { padding: 6px; border-radius: 8px; }
+.confirmAndroid .actions { justify-content: flex-end; }
+.screen[data-home="true"] { background: linear-gradient(145deg, #17314c, #315c78 58%, #294b68); color: #fff; }
+.homeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; align-items: start; gap: 12px 4px; padding: 14px 6px; }
+.shortcut { display: grid; justify-items: center; gap: 5px; font-size: .68rem; }
+.shortcut .target { padding: 4px; border-radius: 12px; }
+.placeholder { width: 40px; height: 40px; margin-top: 4px; border-radius: 10px; background: #ffffff29; }
+.caption { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--text); font-size: .8rem; font-weight: 650; }
+.caption svg { flex: none; color: var(--accent); }
